@@ -9,7 +9,7 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PRESETS = {
     services: { density: 1 / 2400, drift: -0.010, tint: 0.16 },
-    team:     { density: 1 / 2000, drift:  0.006, tint: 0.10 },
+    team:     { density: 1 / 1900, drift:  0.003, tint: 0.22, blink: true, glow: true },
     contact:  { density: 1 / 2800, drift:  0.000, tint: 0.12 },
   };
   var COLORS = ["233,237,245", "111,230,222", "138,156,255"];
@@ -53,14 +53,22 @@
         var s = stars[i];
         var x = s.x + (reduce ? 0 : t * cfg.drift * 60 * (0.3 + s.z));
         x = ((x % W) + W) % W;
-        var tw = reduce ? 1 : 0.7 + 0.3 * Math.sin(t * s.sp + s.tw);
+        var ph = Math.sin(t * s.sp * (cfg.blink ? 0.55 : 1) + s.tw);
+        // blink: stars rest dim and swell softly to full brightness, each on its own slow cycle
+        var tw = reduce ? 1 : cfg.blink ? 0.18 + 0.82 * Math.pow((ph + 1) / 2, 2.4) : 0.7 + 0.3 * ph;
         var a = (0.2 + 0.8 * s.z) * tw;
         var size = 0.5 + s.z * 1.5;
         ctx.fillStyle = "rgba(" + s.c + "," + a + ")";
         if (size < 1.2) ctx.fillRect(x, s.y, size, size);
         else {
+          if (cfg.glow) { // soft halo for an ethereal look
+            var g = ctx.createRadialGradient(x, s.y, 0, x, s.y, size * 4);
+            g.addColorStop(0, "rgba(" + s.c + "," + a * 0.35 + ")"); g.addColorStop(1, "rgba(" + s.c + ",0)");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, s.y, size * 4, 0, 6.283); ctx.fill();
+            ctx.fillStyle = "rgba(" + s.c + "," + a + ")";
+          }
           ctx.beginPath(); ctx.arc(x, s.y, size * 0.6, 0, 6.283); ctx.fill();
-          if (s.z > 0.82) { // soft glint on the brightest few
+          if (s.z > 0.82 && !cfg.glow) { // soft glint on the brightest few
             ctx.strokeStyle = "rgba(" + s.c + "," + a * 0.3 + ")"; ctx.lineWidth = 0.6;
             ctx.beginPath(); ctx.moveTo(x - size * 3, s.y); ctx.lineTo(x + size * 3, s.y);
             ctx.moveTo(x, s.y - size * 3); ctx.lineTo(x, s.y + size * 3); ctx.stroke();

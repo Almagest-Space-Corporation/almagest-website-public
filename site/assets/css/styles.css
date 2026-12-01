@@ -2660,3 +2660,18 @@ main [data-chapter]:not(#home) { scroll-margin-top: var(--header-h); }
 }
 /* small phones (320px): scale the chapter titles down so "Partnerships" always fits on one line */
 @media (max-width: 400px) { .page-title, .connect__title, .team-hero__kicker { font-size: min(3.4rem, 14.5vw); } }
+
+/* v94 (1 Dec 2026): Team opening is just the twinkling star field; the planet is removed so nothing runs behind the text */
+.team-hero--space .planet { display: none; }
+.team-hero--space { padding-bottom: clamp(32px, 4vw, 56px); }
+
+/* v95 (1 Dec 2026): Team opening melts into the page: soft blue haze on the page colour, stars fade out toward the bottom */
+.team-hero--space { background: radial-gradient(90% 120% at 78% 0%, rgba(58, 82, 160, 0.16), rgba(58, 82, 160, 0) 62%), radial-gradient(60% 80% at 10% 10%, rgba(111, 230, 222, 0.05), rgba(111, 230, 222, 0) 60%), var(--bg); }
+.team-hero--space .hero-stars { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, transparent 100%); }
+.team-all { padding-top: clamp(8px, 1.5vw, 20px); }
+/* chapter titles: a step smaller than v85 */
+.page-title, .connect__title, .team-hero__kicker { font-size: clamp(2.6rem, 1.5rem + 3.9vw, 5.2rem); }
+@media (max-width: 400px) { .page-title, .connect__title, .team-hero__kicker { font-size: min(2.6rem, 13vw); } }
+/* v96: founders follow the Team intro directly; no repeated lead line, no extra gap */
+.team-hero--space { padding-bottom: clamp(20px, 2.5vw, 36px); }
+.team-all { padding-top: clamp(16px, 2vw, 28px); }
