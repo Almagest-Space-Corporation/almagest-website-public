@@ -76,11 +76,11 @@
      above). Long trips never "travel" the whole page: the view cuts to just
      short of the destination and glides the final stretch with a gentle
      ease-out, so every jump takes under a second. Section openers (the
-     full-height chapter heroes) align to the very top under the transparent
-     header; other targets sit just below the header. Any wheel, touch or key
+     full-height chapter heroes) sit directly under the header so the chapter
+     divider and title are in view; other targets sit just below the header. Any wheel, touch or key
      input interrupts an in-progress glide. */
   function targetTop(target) {
-    var off = target.hasAttribute("data-chapter") ? 0 : headerOffset();
+    var off = target.hasAttribute("data-chapter") ? (target.id === "home" ? 0 : headerOffset() - 12) : headerOffset();
     var y = target.getBoundingClientRect().top + window.scrollY - off;
     var max = document.documentElement.scrollHeight - window.innerHeight;
     return Math.max(0, Math.min(Math.round(y), max));

@@ -2515,3 +2515,148 @@ html.js, html.lenis { scroll-behavior: auto !important; }
 /* keep every advisor card top-aligned, with or without a LinkedIn line */
 .people { align-items: start; }
 .people > .person { align-self: start; align-content: start; }
+
+/* ==========================================================================
+   v79 (30 Nov 2026): one Team section, smaller Partnerships graphic,
+   Services hero without the orbit, tighter page flow
+   ========================================================================== */
+
+/* --- Page flow: less empty space between sections ----------------------- */
+:root { --section: clamp(36px, 4.2vw, 60px); }
+.sec--first { padding-top: clamp(24px, 3vw, 40px); }
+.mt-3 { margin-top: 28px; }
+/* chapter openers: keep clearance for the fixed header, drop the extra gap */
+.page-head { padding-top: calc(var(--header-h) + env(safe-area-inset-top) + clamp(32px, 4.5vw, 64px)); padding-bottom: clamp(24px, 3vw, 44px); }
+.page-head--net { min-height: min(66vh, 620px); }
+.svc-hero { padding-top: calc(var(--header-h) + env(safe-area-inset-top) + clamp(28px, 4vw, 60px)); padding-bottom: clamp(24px, 3vw, 40px); }
+.team-hero { padding-top: calc(var(--header-h) + env(safe-area-inset-top) + clamp(28px, 4vw, 64px)); padding-bottom: clamp(32px, 4vw, 60px); }
+.partners-hero--page { padding: calc(var(--header-h, 76px) + clamp(28px, 4vw, 60px)) 0 clamp(20px, 2.5vw, 36px); }
+.connect { padding-top: calc(var(--header-h, 76px) + clamp(28px, 4vw, 60px)); padding-bottom: clamp(44px, 5vw, 72px); }
+.connect__details { margin-top: clamp(32px, 4vw, 48px); }
+
+/* --- Services hero: text with the highway grid and shooting lanes -------- */
+.svc-hero--road { min-height: clamp(380px, 46vw, 520px); display: flex; align-items: flex-start; }
+.svc-hero--road > .container { width: 100%; }
+.svc-hero--road .svc-hero__grid { grid-template-columns: 1fr; }
+.svc-hero--road .svc-hero__text { max-width: 620px; }
+@media (max-width: 699px) { .svc-hero--road { min-height: 480px; } .svc-hero--road .highway { height: 32%; } }
+
+/* --- Team: founders on top, everyone else underneath -------------------- */
+.team-all .founders { margin-top: 0; }
+@media (min-width: 700px) { .team-all .founders { grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); } }
+.people--team {
+  margin-top: clamp(36px, 4.5vw, 56px); padding-top: clamp(28px, 3.5vw, 44px); border-top: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px;
+}
+@media (min-width: 700px) {
+  .people--team { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px clamp(16px, 4vw, 56px); }
+  .people--team > .person { flex: 1 1 140px; max-width: 190px; }
+}
+
+/* --- Partnerships hero: smaller graphic on the right, beside the text ---- */
+/* Partnerships: small graphic sits top-right, level with the heading; intro runs full width underneath */
+.partners-hero--page .partners-hero__grid { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "eyebrow art" "title art" "lead lead"; column-gap: clamp(16px, 3vw, 40px); row-gap: 0; align-items: center; }
+.partners-hero--page .partners-hero__grid > div:first-child { display: contents; }
+.partners-hero--page .eyebrow { grid-area: eyebrow; align-self: end; }
+.partners-hero--page .page-title { grid-area: title; align-self: start; }
+.partners-hero--page .sec-lead { grid-area: lead; }
+.partners-hero--page .rdv { grid-area: art; width: clamp(84px, 14vw, 180px); max-width: none; margin: 0; justify-self: end; align-self: center; }
+
+/* v83 (1 Dec 2026): fewer divider lines, tighter vertical rhythm. Sections are separated by spacing and headings, not rules. */
+:root { --section: clamp(32px, 3.8vw, 52px); }
+.sec, .sec.lane { border-top: 0 !important; }
+.team-hero { border-bottom: 0; }
+.people--team { border-top: 0; padding-top: 0; margin-top: clamp(32px, 4vw, 48px); }
+.connect__details { border-top: 0; padding-top: 0; }
+/* lists flow without a rule under every item */
+.aud__list, .aud__list li { border: 0; }
+.aud__list { margin-top: 12px; gap: 2px; }
+.aud__list li { padding: 5px 0; }
+.feature-grid li, .expertise li, .ptype, .stat2, .phase-mini { border-top: 0 !important; }
+.feature-grid li, .stat2, .phase-mini, .ptype { padding: 4px 0 !important; }
+.feature-grid { row-gap: 18px; }
+.expertise li { padding-top: 0; }
+.kicker--wide { border: 0; padding: 0; margin-top: 32px; }
+/* service cards keep their short colour accent as the only marker */
+.aud__card { border-top: 0; padding-top: 18px; }
+.aud__card::before { top: 0; }
+.aud { gap: 32px; }
+
+/* v85 (1 Dec 2026): chapter titles. Each main section (Network, Services, Team, Partnerships, Contact) opens with a
+   numbered mono marker and a large display title, so moving between chapters reads clearly. Subsection titles stay small. */
+.page-title, .connect__title, .team-hero__kicker {
+  font-family: var(--font-display); font-size: clamp(3.4rem, 1.6rem + 6.4vw, 7.6rem); font-weight: 600;
+  line-height: 0.95; letter-spacing: -0.04em; color: var(--fg); text-transform: none; margin: 0;
+}
+.page-title::before, .connect__title::before, .team-hero__kicker::before {
+  display: block; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; line-height: 1;
+  letter-spacing: 0.22em; color: var(--accent); margin-bottom: clamp(14px, 1.6vw, 22px);
+}
+#network .page-title::before { content: "02 / Network"; text-transform: uppercase; }
+#services .page-title::before { content: "03 / Services"; text-transform: uppercase; }
+#team .team-hero__kicker::before { content: "04 / Team"; text-transform: uppercase; }
+#partnerships .page-title::before { content: "05 / Partnerships"; text-transform: uppercase; }
+#contact .connect__title::before { content: "06 / Contact"; text-transform: uppercase; }
+/* the visible marker repeats the title, so hide it from screen readers' flow where supported */
+@supports (content: "x" / "") {
+  #network .page-title::before { content: "02 / Network" / ""; }
+  #services .page-title::before { content: "03 / Services" / ""; }
+  #team .team-hero__kicker::before { content: "04 / Team" / ""; }
+  #partnerships .page-title::before { content: "05 / Partnerships" / ""; }
+  #contact .connect__title::before { content: "06 / Contact" / ""; }
+}
+/* lead line sits close under the big title */
+.page-head .sec-lead, .svc-hero .sec-lead, .partners-hero--page .sec-lead { margin-top: clamp(14px, 1.6vw, 22px); font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem); }
+.connect__lead { margin-top: clamp(14px, 1.6vw, 22px); }
+/* Team: "The Team" is the chapter title; the founders sentence becomes its subtitle */
+.team-hero__kicker { margin-bottom: clamp(16px, 2vw, 26px); }
+.team-hero__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; max-width: 24ch; }
+/* Partnerships: the small program label moves under the chapter marker, beside the graphic */
+.partners-hero--page .eyebrow { margin-bottom: 10px; }
+/* subsection titles: one consistent, clearly smaller size */
+.sec-title { font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); line-height: 1.1; }
+/* Services hero: keep the tags clear of the grid now the title is taller */
+@media (max-width: 699px) { .svc-hero--road { min-height: 540px; } }
+
+/* v86 (1 Dec 2026): a thin cyan-to-blue divider above each main chapter title (Network, Services, Team, Partnerships,
+   Contact) and tighter transitions. The header clearance moved from padding into the nav scroll offset (main.js). */
+main [data-chapter]:not(#home) { scroll-margin-top: var(--header-h); }
+.page-head, .svc-hero, .team-hero, .partners-hero--page, .connect { padding-top: clamp(28px, 3.4vw, 52px); }
+.page-head { padding-bottom: clamp(20px, 2.4vw, 36px); }
+.page-head--net { min-height: clamp(400px, 42vw, 560px); }
+.svc-hero--road { min-height: clamp(340px, 40vw, 460px); }
+@media (max-width: 699px) { .svc-hero--road { min-height: 470px; } }
+.team-hero { padding-bottom: clamp(24px, 3vw, 44px); }
+.page-title::before, .connect__title::before, .team-hero__kicker::before {
+  padding-top: clamp(18px, 2vw, 26px);
+  background: linear-gradient(90deg, rgba(111, 230, 222, 0.75), rgba(138, 156, 255, 0.45) 55%, rgba(138, 156, 255, 0)) left top / min(100%, 560px) 1px no-repeat;
+}
+.connect__title::before {
+  background: linear-gradient(90deg, rgba(111, 230, 222, 0), rgba(111, 230, 222, 0.75) 30%, rgba(138, 156, 255, 0.45) 70%, rgba(138, 156, 255, 0)) center top / min(100%, 560px) 1px no-repeat;
+}
+/* Partnerships: divider and marker sit directly above the title; the program label follows as a subtitle */
+.partners-hero--page .partners-hero__grid { grid-template-areas: "title art" "eyebrow art" "lead lead"; }
+.partners-hero--page .page-title { align-self: end; }
+.partners-hero--page .eyebrow { align-self: start; margin: 14px 0 0; }
+/* Team: the old kicker was a flex row with a short accent bar; reset it so the divider and marker stack above "The Team" like the other chapters */
+.team-hero__kicker { display: block; }
+.team-hero__kicker::before { width: auto; height: auto; }
+
+/* v89 (1 Dec 2026): Raghu and Peter side by side at every width; the other team photos are just a little smaller than theirs */
+.team-all .founders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 5vw, 80px); }
+.team-all .founder__photo { width: clamp(124px, 18vw, 220px); }
+.people--team .person__photo { width: clamp(96px, 15.5vw, 188px); height: auto; aspect-ratio: 1; }
+@media (min-width: 700px) { .people--team > .person { max-width: 200px; } }
+@media (max-width: 699px) {
+  .team-all .founder__name { font-size: 1.15rem; }
+  .team-all .founder__role { font-size: 0.85rem; }
+  .team-all .founder__bio { font-size: 0.82rem; line-height: 1.5; }
+  .team-all .founder__mail { font-size: 0.72rem; overflow-wrap: anywhere; }
+}
+/* Partnerships on phones: the title needs the full width, so the small graphic sits in the corner beside the "05 / Partnerships" marker */
+@media (max-width: 559px) {
+  .partners-hero--page .partners-hero__grid { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "eyebrow" "lead"; }
+  .partners-hero--page .rdv { position: absolute; top: -16px; right: 16px; width: 52px; }
+}
+/* small phones (320px): scale the chapter titles down so "Partnerships" always fits on one line */
+@media (max-width: 400px) { .page-title, .connect__title, .team-hero__kicker { font-size: min(3.4rem, 14.5vw); } }
