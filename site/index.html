@@ -59,21 +59,21 @@
     ]
   }
   </script>
+  <link rel="preload" as="image" href="assets/video/montage-poster-satellite.jpg" fetchpriority="high">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Manrope:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/styles.css?v=96">
+  <link rel="stylesheet" href="assets/css/styles.css?v=100">
   <script>(function(d){var r=d.documentElement;r.classList.remove('no-js');r.classList.add('js');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.add('motion');setTimeout(function(){if(!window.__almagest)r.classList.remove('motion')},3000);}})(document);</script>
+  <script src="assets/js/montage.js?v=100" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
-  <script src="assets/js/montage.js?v=52" defer></script>
-  <script src="assets/js/network-hero.js?v=60" defer></script>
-  <script src="assets/js/starfield.js?v=38" defer></script>
+  <script src="assets/js/network-hero.js?v=100" defer></script>
+  <script src="assets/js/starfield.js?v=100" defer></script>
   <script src="assets/js/partners-anim.js?v=52" defer></script>
   <script src="assets/js/inquiry.js?v=67" defer></script>
-  <script src="assets/js/main.js?v=76" defer></script>
+  <script src="assets/js/main.js?v=100" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -96,7 +96,7 @@
     </div>
   </header>
 
-  <div class="mobile-menu" id="mobile-menu" aria-hidden="true" data-lenis-prevent>
+  <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
     <nav aria-label="Mobile">
       <ol>
         <li><a class="mm-link" href="#home">Home</a></li>
@@ -115,11 +115,11 @@
     <div class="chapter-home" id="home" data-chapter="01" data-chapter-label="Home">
     <section class="hero hero--scene hero--video hero--montage" id="top" aria-labelledby="hero-title">
       <div class="montage" data-montage aria-hidden="true">
-        <video class="montage__clip" poster="assets/video/montage-poster-satellite.jpg" muted playsinline preload="auto" data-src="assets/video/m3-satellite.mp4" data-rate="1"></video>
-        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/m2-network.mp4" data-rate="1"></video>
-        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/hero-1080.mp4" data-rate="1" data-src-lg="assets/video/hero-2k.mp4"></video>
-        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/m4-ground.mp4" data-rate="1"></video>
-        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/m1-earth.mp4" data-rate="1"></video>
+        <video class="montage__clip" poster="assets/video/montage-poster-satellite.jpg" muted playsinline preload="auto" data-src="assets/video/m3-satellite-v2.mp4" data-rate="1"></video>
+        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/m2-network-v2.mp4" data-rate="1"></video>
+        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/hero-1080-v2.mp4" data-src-lg="assets/video/hero-2k-v2.mp4" data-src-sm="assets/video/hero-1080-lite-v2.mp4" data-rate="1"></video>
+        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/m4-ground-v2.mp4" data-rate="1"></video>
+        <video class="montage__clip" muted playsinline preload="none" data-src="assets/video/m1-earth-v2.mp4" data-rate="1"></video>
       </div>
       <div class="montage__shade" aria-hidden="true"></div>
       <div class="container hero__content">
@@ -451,7 +451,7 @@
               <circle class="pkt pkt--g" r="3"><animateMotion dur="1.8s" begin=".9s" repeatCount="indefinite" path="M390 262 V140"/></circle>
               <circle class="pkt" r="3"><animateMotion dur="2.6s" repeatCount="indefinite" path="M150 96 Q260 10 370 96"/></circle>
               <text x="146" y="208" class="t-accent">E-band</text><text x="374" y="208" text-anchor="end" class="t-accent">E-band</text>
-              <path class="ts-earth" d="M40 380 Q260 230 480 380 Z"/>
+              <path class="ts-earth" d="M20 380 Q260 120 500 380 Z"/><path class="ts-rim" d="M20 380 Q260 120 500 380"/>
               <g class="ts-dish" transform="translate(130 282)"><path d="M-14 -8a16 9 -30 0 0 26 -10"/><path d="M0 -6v14M-8 8h16"/></g>
               <g class="ts-dish" transform="translate(390 282)"><path d="M14 -8a16 9 30 0 1 -26 -10"/><path d="M0 -6v14M-8 8h16"/></g>
             </svg>
@@ -689,7 +689,7 @@
               </div>
               <div class="field">
                 <label for="cf-message">Message</label>
-                <textarea id="cf-message" name="message" rows="5" data-lenis-prevent></textarea>
+                <textarea id="cf-message" name="message" rows="5"></textarea>
               </div>
           <button class="btn-pill btn-pill--primary connect__submit" type="submit"><span class="btn__label">Send Inquiry</span> <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></button>
           <div class="inquiry__status" role="status" aria-live="polite" tabindex="-1"></div>

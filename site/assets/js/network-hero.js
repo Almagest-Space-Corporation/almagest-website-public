@@ -15,6 +15,7 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var W = 0, H = 0, DPR = 1, ex = 0, ey = 0, R = 0, running = false, visible = true, raf = 0, t0 = performance.now();
+  var backdrop = document.createElement("canvas");
   var stars = [], sats = [], gateways = [], packets = [], SH = [0.14, 0.27, 0.4], SPAN = 1;
 
   function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
@@ -48,17 +49,17 @@
     W = Math.max(1, b.width); H = Math.max(1, b.height);
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    build();
+    build(); drawBackdrop();
     if (!running) draw(performance.now());
   }
   function polar(rr, a) { return { x: ex + Math.cos(a) * rr, y: ey + Math.sin(a) * rr }; }
   function angle(s, t) { var a = s.a0 + s.w * t; var span = SPAN; return -Math.PI / 2 + ((((a + Math.PI / 2 + span / 2) % span) + span) % span) - span / 2; }
 
-  function draw(now) {
-    var t = reduce ? 6 : (now - t0) / 1000;
+  // Everything that never moves (stars, atmosphere, Earth, orbit lines), drawn once per size
+  function drawBackdrop() {
+    backdrop.width = canvas.width; backdrop.height = canvas.height;
+    var ctx = backdrop.getContext("2d");
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-
     // stars
     stars.forEach(function (s) { ctx.fillStyle = "rgba(233,237,245," + s.a + ")"; ctx.fillRect(s.x, s.y, s.s, s.s); });
 
@@ -76,6 +77,16 @@
       ctx.strokeStyle = "rgba(233,237,245,0.07)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(ex, ey, R + H * h, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
     });
+  }
+
+  var lastNow = 0;
+  function draw(now) {
+    var ticks = lastNow ? Math.min(4, (now - lastNow) / 16.7) : 1; lastNow = now; // same speed on any screen
+    var t = reduce ? 6 : (now - t0) / 1000;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.drawImage(backdrop, 0, 0, W, H);
 
     // gateways on the horizon
     var gpts = gateways.map(function (a) { return polar(R, a); });
@@ -117,7 +128,7 @@
     packets = packets.filter(function (pk) { return pk.p < 1; });
     if (packets.length > 60) packets.splice(0, packets.length - 60);
     packets.forEach(function (pk) {
-      pk.p += 0.02 * pk.s;
+      pk.p += 0.02 * pk.s * ticks;
       var x = pk.a.x + (pk.b.x - pk.a.x) * pk.p, y = pk.a.y + (pk.b.y - pk.a.y) * pk.p;
       ctx.fillStyle = "rgba(233,255,255," + (1 - pk.p * 0.6) + ")";
       ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();

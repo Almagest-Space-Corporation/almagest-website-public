@@ -42,22 +42,10 @@
     window.addEventListener("load", function () { setTimeout(function () { if (!userMoved) toTop(); }, 0); }, { once: true });
   })();
 
-  /* ---------- Smooth, cinematic scrolling (Lenis) ----------
-     Wheel/trackpad scrolling eases instead of jumping; touch devices keep their
-     native scrolling. Driven by the GSAP ticker so ScrollTrigger and the hero
-     parallax stay in lockstep. Skipped for reduced motion or if Lenis fails to load. */
-  var lenis = null;
-  if (hasGsap && !reduce && typeof window.Lenis === "function") {
-    // lerp 0.12: smooth but responsive (no floaty lag after the wheel stops)
-    // smoothWheel off: mouse/trackpad scrolling is the device's own, so the page
-    // stops exactly where the visitor stops (no drifting past sections).
-    // Lenis is kept only for the gentle glide when a nav link is clicked.
-    lenis = new window.Lenis({ smoothWheel: false, syncTouch: false });
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
-    gsap.ticker.lagSmoothing(0);
-    window.__lenis = lenis;
-  }
+  /* ---------- Scrolling ----------
+     Wheel, trackpad and touch scrolling belong entirely to the browser, so they
+     never wait for this script. (Lenis, used here before, listened to every wheel
+     event and made the browser wait for it.) Only menu links glide, see glideTo. */
 
   /* ---------- In-page links (#…) ----------
      Glide to the target (instant jump when smooth scrolling is off), keep the
@@ -86,18 +74,26 @@
     return Math.max(0, Math.min(Math.round(y), max));
   }
   var easeOut = function (t) { return 1 - Math.pow(1 - t, 4); };
+  var glide = 0;
+  function stopGlide() { cancelAnimationFrame(glide); glide = 0; }
+  ["wheel", "touchstart", "mousedown", "keydown"].forEach(function (ev) { window.addEventListener(ev, stopGlide, { passive: true }); });
   function glideTo(target, done) {
+    stopGlide();
     var top = targetTop(target);
-    if (!lenis) {
-      window.scrollTo({ top: top, behavior: reduce ? "auto" : "smooth" });
-      if (done) setTimeout(done, reduce ? 0 : 700);
-      return;
-    }
-    var vh = window.innerHeight, cur = lenis.scroll, d = top - cur, far = vh * 1.25;
+    if (reduce) { window.scrollTo(0, top); if (done) done(); return; }
+    var vh = window.innerHeight, from = window.scrollY, d = top - from, far = vh * 1.25;
     if (Math.abs(d) < 2) { if (done) done(); return; }
-    if (Math.abs(d) > far) { lenis.scrollTo(top - (d > 0 ? far : -far), { immediate: true, force: true }); d = d > 0 ? far : -far; }
-    var duration = Math.max(0.5, Math.min(0.95, 0.4 + Math.abs(d) / vh * 0.45));
-    lenis.scrollTo(top, { duration: duration, easing: easeOut, force: true, onComplete: function () { if (done) done(); } });
+    if (Math.abs(d) > far) { d = d > 0 ? far : -far; from = top - d; }
+    var duration = Math.max(0.5, Math.min(0.95, 0.4 + Math.abs(d) / vh * 0.45)) * 1000, t0 = 0;
+    var step = function (now) {
+      if (!t0) t0 = now;
+      var k = Math.min(1, (now - t0) / duration);
+      window.scrollTo(0, from + d * easeOut(k));
+      if (k < 1) { glide = requestAnimationFrame(step); return; }
+      glide = 0;
+      if (done) done();
+    };
+    glide = requestAnimationFrame(step);
   }
   window.__glideTo = glideTo;
   var chapterLock = null; // chapter being navigated to: holds the active nav state steady mid-glide
@@ -136,21 +132,22 @@
       var t = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
       if (!t) return;
       var y = targetTop(t);
-      if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+      window.scrollTo(0, y);
     }, { once: true });
   }
 
   // Late-loading images (team photos, map) shift the layout: keep scroll triggers in the right place
   if (hasGsap && "ResizeObserver" in window) {
-    var rfT, lastH = document.body.scrollHeight;
+    var rfT, lastH = document.body.scrollHeight, lastScroll = 0;
+    window.addEventListener("scroll", function () { lastScroll = Date.now(); }, { passive: true });
     new ResizeObserver(function () {
       var h = document.body.scrollHeight;
       if (Math.abs(h - lastH) < 2) return;
       lastH = h; clearTimeout(rfT);
       // re-measure only once scrolling has settled, so it never causes a jump mid-scroll
       var settle = function () {
-        if (lenis && lenis.isScrolling) { rfT = setTimeout(settle, 250); return; }
-        ScrollTrigger.refresh(); if (lenis) lenis.resize();
+        if (glide || Date.now() - lastScroll < 200) { rfT = setTimeout(settle, 250); return; }
+        ScrollTrigger.refresh();
       };
       rfT = setTimeout(settle, 300);
     }).observe(document.body);
@@ -164,16 +161,25 @@
   var heroVid = heroSec && heroSec.querySelector(".montage");
   var heroTxt = heroSec && heroSec.querySelector(".hero__content");
   if (heroSec && heroVid && heroTxt && !reduce) {
+    // Browsers with scroll timelines run this parallax off the main thread (styles.css, v100);
+    // they only need the hero's height. Others get the same movement from the script below.
+    var nativePx = window.CSS && CSS.supports && CSS.supports("animation-timeline", "scroll()");
+    var heroH = 0;
+    var measureHero = function () { heroH = heroSec.offsetHeight; root.style.setProperty("--hero-h", heroH + "px"); };
+    measureHero(); window.addEventListener("resize", measureHero, { passive: true });
     var pxQueued = false;
     var parallax = function () {
       pxQueued = false;
-      var y = window.scrollY, h = heroSec.offsetHeight;
-      if (y > h) return;
+      var y = window.scrollY;
+      if (y > heroH) return;
       heroVid.style.transform = "translate3d(0," + (y * 0.4).toFixed(1) + "px,0)";
       heroTxt.style.transform = "translate3d(0," + (y * 0.12).toFixed(1) + "px,0)";
     };
-    window.addEventListener("scroll", function () { if (!pxQueued) { pxQueued = true; requestAnimationFrame(parallax); } }, { passive: true });
-    parallax();
+    if (nativePx) root.classList.add("px-native");
+    else {
+      window.addEventListener("scroll", function () { if (!pxQueued) { pxQueued = true; requestAnimationFrame(parallax); } }, { passive: true });
+      parallax();
+    }
   }
 
   /* ---------- Home hero paragraph: sentence-by-sentence "typed" reveal ----------
@@ -249,7 +255,6 @@
     menu.setAttribute("aria-hidden", String(!open));
     document.body.classList.toggle("menu-open", open);
     document.body.style.overflow = open ? "hidden" : "";
-    if (lenis) { open ? lenis.stop() : lenis.start(); } // page behind the menu must not scroll
     if (open) {
       var first = menu.querySelector("a.is-active") || menu.querySelector("a");
       if (first) setTimeout(function () { first.focus(); }, 50);
@@ -383,6 +388,22 @@
     }
   }
 
+  /* ---------- Rest the graphics nobody can see ----------
+     Diagram, highway and star animations pause while their section is off
+     screen and resume just before it scrolls into view. */
+  if (!reduce && "IntersectionObserver" in window) {
+    var restIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target.classList.toggle("is-resting", !e.isIntersecting);
+        e.target.querySelectorAll("svg").forEach(function (s) {
+          if (!s.pauseAnimations || !s.querySelector("animateMotion, animate")) return;
+          e.isIntersecting ? s.unpauseAnimations() : s.pauseAnimations();
+        });
+      });
+    }, { rootMargin: "25% 0px 25% 0px" });
+    document.querySelectorAll("main section:not(.hero)").forEach(function (s) { restIO.observe(s); });
+  }
+
   /* ---------- Topology SVG: pause SMIL packets for reduced motion ---------- */
   if (reduce) {
     document.querySelectorAll("svg").forEach(function (s) { if (s.pauseAnimations) s.pauseAnimations(); });
@@ -462,21 +483,22 @@
     .fromTo(document.querySelectorAll(".hero [data-intro='2']"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08 }, 0.55)
     .fromTo(document.querySelectorAll(".hero [data-intro='3']"), { opacity: 0 }, { opacity: 1, duration: 1 }, 0.9);
 
-  /* Reveal on scroll, batched for staggering */
-  ScrollTrigger.batch("[data-reveal]", {
-    start: "top 88%",
-    once: true,
-    onEnter: function (batch) {
-      gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, overwrite: true });
-    },
-  });
+  /* Reveal on scroll. One observer covers normal scrolling, fast scrolling and
+     opening part-way down the page: anything above the line 88% down the screen
+     is shown, including content already passed. Nothing is measured per scroll. */
+  var reveals = document.querySelectorAll("[data-reveal]");
+  if ("IntersectionObserver" in window) {
+    var revealIO = new IntersectionObserver(function (entries) {
+      var batch = [];
+      entries.forEach(function (e) { if (e.isIntersecting) { batch.push(e.target); revealIO.unobserve(e.target); } });
+      if (batch.length) gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, stagger: 0.07, overwrite: true });
+    }, { rootMargin: "1000000px 0px -12% 0px" });
+    reveals.forEach(function (el) { revealIO.observe(el); });
+  } else gsap.set(reveals, { opacity: 1, y: 0 });
 
-  /* Safety net: if the page opens part-way down (refresh, back button, anchor link)
-     or the visitor scrolls fast, anything already above the fold must still appear.
-     Without this, content above the landing point stayed invisible on scrolling up. */
-  var sweepQueued = false;
+  /* Safety net for the other entrance animations, once scrolling has stopped:
+     if the page jumped past one, play it. */
   function sweepPassed() {
-    sweepQueued = false;
     var limit = window.innerHeight * 0.98;
     ScrollTrigger.getAll().forEach(function (st) {
       var anim = st.animation;
@@ -484,15 +506,9 @@
       var trig = st.trigger;
       if (trig && trig.getBoundingClientRect().top < limit) anim.play();
     });
-    var hidden = [];
-    document.querySelectorAll("[data-reveal]").forEach(function (el) {
-      if (el.getBoundingClientRect().top < limit && parseFloat(getComputedStyle(el).opacity) < 0.05) hidden.push(el);
-    });
-    if (hidden.length) gsap.to(hidden, { opacity: 1, y: 0, duration: 0.6, stagger: 0.04, overwrite: true });
   }
-  window.addEventListener("scroll", function () {
-    if (!sweepQueued) { sweepQueued = true; setTimeout(sweepPassed, 120); }
-  }, { passive: true });
+  var sweepT = 0;
+  window.addEventListener("scroll", function () { clearTimeout(sweepT); sweepT = setTimeout(sweepPassed, 160); }, { passive: true });
   window.addEventListener("load", function () { setTimeout(sweepPassed, 300); });
   setTimeout(sweepPassed, 900);
 
