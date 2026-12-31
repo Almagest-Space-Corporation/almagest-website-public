@@ -1,6 +1,7 @@
 /* ==========================================================================
    Twinkling star field for the Services / Team / Contact heroes.
-   Canvas2D, a few hundred stars, slow drift. Caps pixel ratio at 2, pauses
+   Canvas2D, a few hundred stars, slow drift. Drawn 30 times a second (the
+   twinkle is slow), halos stamped from a pre-drawn sprite, canvas size capped. Pauses
    when off-screen or the tab is hidden, and draws one still frame for
    prefers-reduced-motion.
    ========================================================================== */
@@ -23,6 +24,16 @@
     };
   }
 
+  var halos = {};
+  function halo(c) { // one soft round glow per colour
+    if (halos[c]) return halos[c];
+    var k = document.createElement("canvas"); k.width = k.height = 64;
+    var x = k.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(" + c + ",1)"); g.addColorStop(1, "rgba(" + c + ",0)");
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    return (halos[c] = k);
+  }
+
   document.querySelectorAll("canvas[data-stars]").forEach(function (canvas) {
     var ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -41,7 +52,7 @@
     function resize() {
       var rect = canvas.getBoundingClientRect();
       W = Math.max(1, Math.round(rect.width)); H = Math.max(1, Math.round(rect.height));
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      DPR = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4.2e6 / (W * H))));
       canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
       build(); if (!running) draw(performance.now());
     }
@@ -62,9 +73,9 @@
         if (size < 1.2) ctx.fillRect(x, s.y, size, size);
         else {
           if (cfg.glow) { // soft halo for an ethereal look
-            var g = ctx.createRadialGradient(x, s.y, 0, x, s.y, size * 4);
-            g.addColorStop(0, "rgba(" + s.c + "," + a * 0.35 + ")"); g.addColorStop(1, "rgba(" + s.c + ",0)");
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, s.y, size * 4, 0, 6.283); ctx.fill();
+            ctx.globalAlpha = a * 0.35;
+            ctx.drawImage(halo(s.c), x - size * 4, s.y - size * 4, size * 8, size * 8);
+            ctx.globalAlpha = 1;
             ctx.fillStyle = "rgba(" + s.c + "," + a + ")";
           }
           ctx.beginPath(); ctx.arc(x, s.y, size * 0.6, 0, 6.283); ctx.fill();
@@ -76,7 +87,8 @@
         }
       }
     }
-    function frame(now) { if (!running) return; draw(now); raf = requestAnimationFrame(frame); }
+    var last = 0;
+    function frame(now) { if (!running) return; if (now - last > 30) { last = now; draw(now); } raf = requestAnimationFrame(frame); }
     function play() { if (running || reduce || !visible || document.hidden) return; running = true; raf = requestAnimationFrame(frame); }
     function stop() { running = false; cancelAnimationFrame(raf); }
 
